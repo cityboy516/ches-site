@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Molad · ches.uk</title>
+<meta name="description" content="The molad of the Hebrew calendar against the real new moon: how far apart they get, whose clock the molad keeps, and when the Mishnah's stories could have happened. All live and explorable.">
+<meta property="og:title" content="The Molad">
+<meta property="og:description" content="The molad against the real new moon, live and explorable, from AM 1 to the far future.">
+<meta property="og:image" content="https://ches.uk/molad/assets/img/hero.svg">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=STIX+Two+Text:ital@0;1&family=Frank+Ruhl+Libre:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/molad.css?v=1">
+<script>try{if(localStorage.getItem('molad-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<header class="hero">
+  <img src="assets/img/hero.svg" alt="" decoding="async">
+  <div class="inner">
+    <h1>The Molad</h1>
+    <p>The fixed Hebrew calendar runs on an average new moon, the molad. These pages put it next to the real moon, month by month, from the very first molad in 3761 BCE to thousands of years in the future.</p>
+  </div>
+</header>
+<main id="app">
+  <section class="card">
+    <h2 style="margin-top:0">Witnesses at the court</h2>
+    <p>The Mishnah tells of two witnesses who came to Rabban Gamliel's court and said they had seen the new moon on the night of the 30th. The next night nobody could see it. Rabban Gamliel accepted them anyway. Rabbi Dosa ben Harkinas called them false witnesses, and Rabbi Yehoshua agreed with him, which led to one of the most famous confrontations in the Mishnah. Could the sky really have done that? In which years? The <a href="cases/">Case Files</a> try to find out.</p>
+    <h2>What is the molad?</h2>
+    <p>The molad is the calendar's new moon. It is not observed. It is worked out by adding exactly 29 days, 12 hours and 793 parts (a part is 3⅓ seconds) to the molad before. That figure is the average length of a lunar month, and it is an excellent one. It is the same number the Babylonians used, the same number Hipparchus and Ptolemy used, and the same number Rabban Gamliel had "from my father's house" (Rosh Hashanah 25a). In the days of Hipparchus and of Hillel II it matched the average real new moon to within about twenty minutes.</p>
+    <p>The real new moon does not keep to the average. The moon speeds up and slows down along its orbit, so the real new moon can come up to about 14 hours before or after the average. The Earth's own orbit adds a seasonal pattern on top: around Tishrei the real new moon tends to come early, so the molad looks late, and around Nisan it is the other way round.</p>
+    <p>Very slowly, the molad is also drifting. The tides are pushing the moon away and slowing down the Earth's spin, so a real month now contains slightly fewer days than it used to. The molad never changes, so it has gradually fallen behind. Today it runs about two hours late on average, and the gap keeps growing.</p>
+    <p>Everything here is live. Change a year, a place or an assumption and the numbers are worked out again in your browser. Every chart lets you download its data, and the address bar always holds the exact view, so you can bookmark it or send it to someone.</p>
+  </section>
+  <section>
+    <h2>Explore</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin-top:0">Credit and thanks</h2>
+    <p>Dr Irv Bromberg's <a href="http://kalendis.free.nf/hebrew/">Kalendis Hebrew Calendar Studies</a> covers much of this ground in depth, and his independent figures agree well with ours. The new moons come from NASA JPL's DE441 ephemeris, worked out with Brandon Rhodes' Skyfield. Hebrew texts are loaded from Sefaria. The calendar arithmetic follows Reingold and Dershowitz, and the astronomy follows Jean Meeus. Details of every model and assumption are on the <a href="methods/">Methods and Sources</a> page.</p>
+  </section>
+</main>
+<script type="module" src="js/pages/hub.js?v=1"></script>
+</body>
+</html>
