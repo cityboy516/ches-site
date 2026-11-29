@@ -1,0 +1,110 @@
+{
+ "source": "JPL DE441 (de441_part-1.bsp, de441_part-2.bsp) via Skyfield 1.55",
+ "definition": "geocentric apparent ecliptic longitude of moon = that of sun (ecliptic and equinox of date)",
+ "timeScale": "TT",
+ "encoding": "float32 little-endian, seconds, value = trueConjunctionTT - meeusMeanNewMoonTT(k)",
+ "k0": -74211,
+ "k1": 98948,
+ "count": 173160,
+ "meeusMinusDe441ByMillennium": [
+  {
+   "from": -4000,
+   "to": -3000,
+   "meanDiffMin": -24.03,
+   "rmsMin": 24.29,
+   "maxAbsMin": 32.37
+  },
+  {
+   "from": -3000,
+   "to": -2000,
+   "meanDiffMin": -13.64,
+   "rmsMin": 13.88,
+   "maxAbsMin": 19.32
+  },
+  {
+   "from": -2000,
+   "to": -1000,
+   "meanDiffMin": -6.79,
+   "rmsMin": 6.95,
+   "maxAbsMin": 10.12
+  },
+  {
+   "from": -1000,
+   "to": 0,
+   "meanDiffMin": -2.74,
+   "rmsMin": 2.88,
+   "maxAbsMin": 4.83
+  },
+  {
+   "from": 0,
+   "to": 1000,
+   "meanDiffMin": -0.77,
+   "rmsMin": 0.84,
+   "maxAbsMin": 1.65
+  },
+  {
+   "from": 1000,
+   "to": 2000,
+   "meanDiffMin": -0.07,
+   "rmsMin": 0.12,
+   "maxAbsMin": 0.43
+  },
+  {
+   "from": 2000,
+   "to": 3000,
+   "meanDiffMin": 0.0,
+   "rmsMin": 0.08,
+   "maxAbsMin": 0.32
+  },
+  {
+   "from": 3000,
+   "to": 4000,
+   "meanDiffMin": 0.09,
+   "rmsMin": 0.17,
+   "maxAbsMin": 0.63
+  },
+  {
+   "from": 4000,
+   "to": 5000,
+   "meanDiffMin": 0.89,
+   "rmsMin": 0.96,
+   "maxAbsMin": 1.99
+  },
+  {
+   "from": 5000,
+   "to": 6000,
+   "meanDiffMin": 2.92,
+   "rmsMin": 3.07,
+   "maxAbsMin": 5.15
+  },
+  {
+   "from": 6000,
+   "to": 7000,
+   "meanDiffMin": 6.77,
+   "rmsMin": 6.92,
+   "maxAbsMin": 10.34
+  },
+  {
+   "from": 7000,
+   "to": 8000,
+   "meanDiffMin": 13.03,
+   "rmsMin": 13.25,
+   "maxAbsMin": 19.04
+  },
+  {
+   "from": 8000,
+   "to": 9000,
+   "meanDiffMin": 21.9,
+   "rmsMin": 22.13,
+   "maxAbsMin": 30.29
+  },
+  {
+   "from": 9000,
+   "to": 10000,
+   "meanDiffMin": 34.32,
+   "rmsMin": 34.62,
+   "maxAbsMin": 46.53
+  }
+ ],
+ "generated": "2026-11-29"
+}
