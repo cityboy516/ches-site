@@ -19,6 +19,7 @@ function hitsWall(x, y, w, h) {
 function tileMatches(t, val) {
   if (t === val) return true;
   if (t === TILE_WATER_COIN && (val === TILE_WATER || val === 2)) return true;
+  if (t === TILE_ICE_COIN && (val === TILE_ICE || val === 2)) return true;
   return false;
 }
 
@@ -51,12 +52,15 @@ function overlapsEntity(ax, ay, aw, ah, b) {
          ay < b.y + b.h && ay + ah > b.y;
 }
 
+// True if entity e can't stand at (x, y): a wall, or another living entity in the way
+function entityBlocked(e, x, y, others) {
+  if (hitsWall(x, y, e.w, e.h)) return true;
+  if (others) for (const o of others) if (o !== e && !o.dead && overlapsEntity(x, y, e.w, e.h, o)) return true;
+  return false;
+}
+
 function moveEntity(e, mx, my, others) {
-  const blocked = (x, y) => {
-    if (hitsWall(x, y, e.w, e.h)) return true;
-    if (others) for (const o of others) if (o !== e && !o.dead && overlapsEntity(x, y, e.w, e.h, o)) return true;
-    return false;
-  };
+  const blocked = (x, y) => entityBlocked(e, x, y, others);
   let moved = false;
   if (!blocked(e.x + mx, e.y)) { e.x += mx; moved = true; }
   if (!blocked(e.x, e.y + my)) { e.y += my; moved = true; }

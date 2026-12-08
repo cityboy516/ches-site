@@ -34,7 +34,7 @@ function scaleCanvas() {
   const sideControls = document.body.classList.contains('controls-side');
   const stackedControls = !sideControls;
   const sideControlsWidth = sideControls ? controlsPanel.offsetWidth + 14 : 0;
-  const maxW = Math.min(800, w - sideControlsWidth - 12);
+  const maxW = Math.min(canvas.width, w - sideControlsWidth - 12);
   const verticalChrome = [
     document.getElementById('levelTitle'),
     document.getElementById('hud'),
@@ -43,10 +43,10 @@ function scaleCanvas() {
     document.getElementById('build'),
   ].reduce((total, el) => total + (el ? el.offsetHeight : 0), 0);
   const controlsHeight = stackedControls ? controlsPanel.offsetHeight + 10 : 0;
-  const maxH = Math.min(600, h - verticalChrome - controlsHeight - 46);
-  const scale = Math.max(0.3, Math.min(maxW / 800, maxH / 600));
-  canvas.style.width  = Math.round(800 * scale) + 'px';
-  canvas.style.height = Math.round(600 * scale) + 'px';
+  const maxH = Math.min(canvas.height, h - verticalChrome - controlsHeight - 46);
+  const scale = Math.max(0.3, Math.min(maxW / canvas.width, maxH / canvas.height));
+  canvas.style.width  = Math.round(canvas.width * scale) + 'px';
+  canvas.style.height = Math.round(canvas.height * scale) + 'px';
 }
 window.addEventListener('resize', scaleCanvas);
 window.addEventListener('orientationchange', () => {
@@ -63,6 +63,7 @@ scaleCanvas();
 
 // Overlay button handlers
 document.getElementById('nextBtn').addEventListener('click', () => {
+  stopCelebration();
   player.won = false;
   if (currentLevel + 1 < levels.length) {
     loadLevel(currentLevel + 1);
@@ -87,9 +88,27 @@ function loop(timestamp) {
   tick++;
   update(dt);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(-Math.round(camX), -Math.round(camY)); // scrolling levels: draw the part of the board in view
   drawMap();
   drawEnemies(); // enemies render below player
   drawPlayer();  // player always on top
+  ctx.restore();
+  drawDarkness();   // dark levels only
+  drawScrollEdge(); // auto-scroll levels only
+  if (flashTimer > 0) { // pop-up message (e.g. bonus life)
+    flashTimer -= dt;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, flashTimer / 30);
+    ctx.font = 'bold 34px Courier New';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0b3d1f';
+    ctx.fillText(flashText, canvas.width / 2 + 2, 92 - (90 - flashTimer) * 0.4 + 2);
+    ctx.fillStyle = '#2ecc71';
+    ctx.fillText(flashText, canvas.width / 2, 92 - (90 - flashTimer) * 0.4);
+    ctx.restore();
+  }
   if (deathTimer > 0) {
     const alpha = 0.16 + 0.18 * (deathTimer / DEATH_PAUSE);
     ctx.fillStyle = `rgba(231,76,60,${alpha})`;
@@ -98,10 +117,14 @@ function loop(timestamp) {
     ctx.font = 'bold 28px Courier New';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('YOU DIED', canvas.width / 2, canvas.height / 2);
+    ctx.fillText(deathReason, canvas.width / 2, canvas.height / 2);
   }
   // Dim canvas when paused (overlay showing)
-  if (player.won || gameOver) {
+  // Whole game finished: fireworks/confetti/dancing instead of the dim
+  if (celebrating) {
+    updateCelebration(dt);
+    drawCelebration();
+  } else if (player.won || gameOver) {
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }

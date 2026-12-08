@@ -1,5 +1,6 @@
-function killPlayer() {
+function killPlayer(reason) {
   if (deathTimer > 0 || gameOver) return;
+  deathReason = reason || 'YOU DIED';
   lives--;
   document.getElementById('livesCount').textContent = Math.max(0, lives);
   if (lives < 0) {
@@ -30,17 +31,42 @@ function update(dt) {
   }
 
   player.inWater = touchingAny(player.x, player.y, player.w, player.h, TILE_WATER);
-  const moveSpeed = player.speed * (player.inWater ? WATER_SPEED_MULT : 1);
-  let dx = 0, dy = 0;
-  if (keys['ArrowLeft'])  { dx = -moveSpeed * dt; player.facing = 'left'; }
-  if (keys['ArrowRight']) { dx =  moveSpeed * dt; player.facing = 'right'; }
-  if (keys['ArrowUp'])    { dy = -moveSpeed * dt; player.facing = 'up'; }
-  if (keys['ArrowDown'])  { dy =  moveSpeed * dt; player.facing = 'down'; }
+  const playerBlocked = (x, y) => hitsWall(x, y, player.w, player.h);
 
-  const nx = player.x + dx;
-  if (!hitsWall(nx, player.y, player.w, player.h)) player.x = nx;
-  const ny = player.y + dy;
-  if (!hitsWall(player.x, ny, player.w, player.h)) player.y = ny;
+  if (player.slide) {
+    // On ice and moving — no steering until something stops the slide
+    stepSlide(player, dt, playerBlocked);
+  } else if (onIce(player)) {
+    // Standing still on ice — any arrow launches a slide that way (if it isn't straight into a wall)
+    const dir = heldDirection();
+    if (dir) {
+      player.facing = dir;
+      if (canSlide(player, dir, playerBlocked)) {
+        startSlide(player, dir);
+        stepSlide(player, dt, playerBlocked);
+      }
+    }
+  } else {
+    const moveSpeed = player.speed * (player.inWater ? WATER_SPEED_MULT : 1);
+    let dx = 0, dy = 0;
+    if (keys['ArrowLeft'])  { dx = -moveSpeed * dt; player.facing = 'left'; }
+    if (keys['ArrowRight']) { dx =  moveSpeed * dt; player.facing = 'right'; }
+    if (keys['ArrowUp'])    { dy = -moveSpeed * dt; player.facing = 'up'; }
+    if (keys['ArrowDown'])  { dy =  moveSpeed * dt; player.facing = 'down'; }
+
+    const startX = player.x, startY = player.y, startTile = centreTile(player);
+    const nx = player.x + dx;
+    if (!hitsWall(nx, player.y, player.w, player.h)) player.x = nx;
+    const ny = player.y + dy;
+    if (!hitsWall(player.x, ny, player.w, player.h)) player.y = ny;
+
+    // Just stepped onto ice — start sliding the way we were going
+    if (onIce(player)) {
+      startSlide(player, travelDirection(player, startTile, player.x - startX, player.y - startY));
+    }
+  }
+  checkPortal(player, null);
+  if (!updateCamera(dt)) return; // squished, or too few coins left on an auto-scroll level
 
   updateEnemies(dt);
   updatePlayerAir(dt);
@@ -60,12 +86,30 @@ function update(dt) {
     }
   }
 
+  // Torch pickup — dark levels: lights a long beam the way you face
+  const torch = touching(player.x, player.y, player.w, player.h, TILE_TORCH);
+  if (torch) {
+    map[torch.r][torch.c] = 0;
+    player.hasTorch = true;
+    document.getElementById('torchState').textContent = '✓';
+  }
+
+  // Lamp pickup — dark levels: carry it, then Space puts it down to light an area for good
+  const lamp = touching(player.x, player.y, player.w, player.h, TILE_LAMP);
+  if (lamp) {
+    map[lamp.r][lamp.c] = 0;
+    player.lamps++;
+    updateLampHud();
+  }
+
   // Coin collection
   const coin = touching(player.x, player.y, player.w, player.h, 2);
   if (coin) {
-    map[coin.r][coin.c] = (map[coin.r][coin.c] === TILE_WATER_COIN ? TILE_WATER : 0);
+    const coinTile = map[coin.r][coin.c];
+    map[coin.r][coin.c] = coinTile === TILE_WATER_COIN ? TILE_WATER : (coinTile === TILE_ICE_COIN ? TILE_ICE : 0);
     player.coins++;
     document.getElementById('coinCount').textContent = player.coins;
+    awardBonusLives();
     tryUnlockExit();
   }
 
@@ -77,6 +121,7 @@ function update(dt) {
       ? 'You completed the game!' : 'You made it through.';
     document.getElementById('nextBtn').textContent = isLast ? 'Play Again' : 'Next Level →';
     document.getElementById('winOverlay').classList.add('active');
+    if (isLast) startCelebration();
     document.getElementById('nextBtn').focus();
     return;
   }

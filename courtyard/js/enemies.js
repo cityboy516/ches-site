@@ -45,6 +45,17 @@ function updateEnemies(dt) {
       continue;
     }
     e.inWater = touchingAny(e.x, e.y, e.w, e.h, TILE_WATER);
+
+    // Guards can't keep their footing on ice either — a sliding guard just slides
+    const guardBlocked = (x, y) => entityBlocked(e, x, y, enemies);
+    if (e.slide) {
+      stepSlide(e, dt, guardBlocked);
+      checkPortal(e, guardBlocked);
+      updateEnemyHazards(e, dt);
+      continue;
+    }
+    const startX = e.x, startY = e.y, startTile = centreTile(e);
+
     if (e.mode === 'patrol') {
       // Waypoint patrol
       const target = e.path[e.pathIndex];
@@ -71,7 +82,8 @@ function updateEnemies(dt) {
         }
       }
       // Only cone-aware enemies (those with chaseSpeed) can switch to chase
-      if (e.chaseSpeed && playerInCone(e)) e.mode = 'chase';
+      // In the dark, shining the torch on a watcher gives you away too.
+      if (e.chaseSpeed && (playerInCone(e) || torchShinesOn(e))) e.mode = 'chase';
 
     } else {
       // Chase: move toward player with wall-slide collision
@@ -89,8 +101,15 @@ function updateEnemies(dt) {
           : (dy > 0 ? 'down' : 'up');
       }
       // Return to patrol when player leaves the cone
-      if (!playerInCone(e)) e.mode = 'patrol';
+      // (dark levels: unless the player's torch is still shining on it)
+      if (!playerInCone(e) && !torchShinesOn(e)) e.mode = 'patrol';
     }
+
+    // Stepped onto ice (or set off from a standstill on ice) — start sliding the way it moved
+    if (onIce(e) && (e.x !== startX || e.y !== startY)) {
+      startSlide(e, travelDirection(e, startTile, e.x - startX, e.y - startY));
+    }
+    checkPortal(e, guardBlocked);
     updateEnemyHazards(e, dt);
   }
 }

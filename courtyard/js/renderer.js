@@ -18,9 +18,65 @@ function roundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
+// Spinning-sparkle coin centred in tile (r, c) — used on floor, water and ice
+function drawCoin(x, y, r, c) {
+  const scale = 1 + 0.18 * Math.sin(tick * 0.07 + c * 0.9 + r * 0.7);
+  const sparkle = tick * 0.08 + c * 1.3 + r * 0.9;
+  const sx = Math.cos(sparkle) * 8;
+  const sy = Math.sin(sparkle) * 6;
+  ctx.save();
+  ctx.translate(x + T / 2, y + T / 2);
+  ctx.shadowColor = '#f0b429'; ctx.shadowBlur = 12;
+  ctx.fillStyle = '#f0b429';
+  ctx.beginPath(); ctx.arc(0, 0, 7 * scale, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffe066';
+  ctx.beginPath(); ctx.arc(-2, -2, 2.5 * scale, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(sx - 3, sy);
+  ctx.lineTo(sx + 3, sy);
+  ctx.moveTo(sx, sy - 3);
+  ctx.lineTo(sx, sy + 3);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// Pale, glossy ice with a slow glint that drifts across the sheet
+function drawIce(x, y, r, c) {
+  ctx.fillStyle = '#5f9ab9';
+  ctx.fillRect(x, y, T, T);
+  ctx.fillStyle = '#86bcd8';
+  ctx.fillRect(x + 2, y + 2, T - 4, T - 4);
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + 30); ctx.lineTo(x + 18, y + 20);
+  ctx.moveTo(x + 22, y + 34); ctx.lineTo(x + 34, y + 22);
+  ctx.stroke();
+  // faint hairline cracks, fixed per tile so the sheet doesn't look tiled
+  ctx.strokeStyle = 'rgba(40,90,130,0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const k = (r * 7 + c * 13) % 5;
+  ctx.moveTo(x + 6 + k * 4, y + 6);
+  ctx.lineTo(x + 12 + k * 3, y + 14);
+  ctx.lineTo(x + 9 + k * 4, y + 19);
+  ctx.stroke();
+  const glint = (tick * 0.6 + c * 37 + r * 23) % 240;
+  if (glint < 40) {
+    ctx.fillStyle = `rgba(255,255,255,${0.45 * Math.sin(glint / 40 * Math.PI)})`;
+    ctx.fillRect(x + glint - 4, y + 3, 4, T - 6);
+  }
+}
+
 function drawMap() {
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+  // Only the tiles in view (matters on big scrolling boards)
+  const r0 = Math.max(0, Math.floor(camY / T)), r1 = Math.min(ROWS - 1, Math.ceil((camY + canvas.height) / T));
+  const c0 = Math.max(0, Math.floor(camX / T)), c1 = Math.min(COLS - 1, Math.ceil((camX + canvas.width) / T));
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
       const x = c * T, y = r * T, t = map[r][c];
 
       if (t === 1) {
@@ -32,27 +88,20 @@ function drawMap() {
         ctx.strokeStyle = '#1e1e38'; ctx.lineWidth = 0.5; ctx.strokeRect(x, y, T, T);
 
         if (t === 2) {
-          const scale = 1 + 0.18 * Math.sin(tick * 0.07 + c * 0.9 + r * 0.7);
-          const sparkle = tick * 0.08 + c * 1.3 + r * 0.9;
-          const sx = Math.cos(sparkle) * 8;
-          const sy = Math.sin(sparkle) * 6;
-          ctx.save();
-          ctx.translate(x + T / 2, y + T / 2);
-          ctx.shadowColor = '#f0b429'; ctx.shadowBlur = 12;
-          ctx.fillStyle = '#f0b429';
-          ctx.beginPath(); ctx.arc(0, 0, 7 * scale, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffe066';
-          ctx.beginPath(); ctx.arc(-2, -2, 2.5 * scale, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(sx - 3, sy);
-          ctx.lineTo(sx + 3, sy);
-          ctx.moveTo(sx, sy - 3);
-          ctx.lineTo(sx, sy + 3);
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.restore();
+          drawCoin(x, y, r, c);
+
+        } else if (t === TILE_ICE || t === TILE_ICE_COIN) {
+          drawIce(x, y, r, c);
+          if (t === TILE_ICE_COIN) drawCoin(x, y, r, c);
+
+        } else if (t === TILE_TORCH) {
+          drawTorchTile(x, y, c);
+
+        } else if (t === TILE_LAMP || t === TILE_LAMP_LIT) {
+          drawLampTile(x, y, t === TILE_LAMP_LIT);
+
+        } else if (isPortalTile(t)) {
+          drawPortal(x, y, t, r, c);
 
         } else if (t === 3) {
           ctx.shadowColor = '#c0392b';
@@ -162,27 +211,7 @@ function drawMap() {
           ctx.quadraticCurveTo(x + 15, y + 22 + wave, x + 25, y + 28 - wave);
           ctx.quadraticCurveTo(x + 31, y + 32 - wave, x + 35, y + 28);
           ctx.stroke();
-          if (t === TILE_WATER_COIN) {
-            const scale = 1 + 0.18 * Math.sin(tick * 0.07 + c * 0.9 + r * 0.7);
-            const sparkle = tick * 0.08 + c * 1.3 + r * 0.9;
-            ctx.save();
-            ctx.translate(x + T / 2, y + T / 2);
-            ctx.shadowColor = '#f0b429'; ctx.shadowBlur = 12;
-            ctx.fillStyle = '#f0b429';
-            ctx.beginPath(); ctx.arc(0, 0, 7 * scale, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffe066';
-            ctx.beginPath(); ctx.arc(-2, -2, 2.5 * scale, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(sparkle) * 8 - 3, Math.sin(sparkle) * 6);
-            ctx.lineTo(Math.cos(sparkle) * 8 + 3, Math.sin(sparkle) * 6);
-            ctx.moveTo(Math.cos(sparkle) * 8, Math.sin(sparkle) * 6 - 3);
-            ctx.lineTo(Math.cos(sparkle) * 8, Math.sin(sparkle) * 6 + 3);
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-            ctx.restore();
-          }
+          if (t === TILE_WATER_COIN) drawCoin(x, y, r, c);
         } else if (t === 6) {
           const bob = Math.sin(tick * 0.08 + c) * 2;
           ctx.save();
@@ -208,8 +237,9 @@ function drawMap() {
   }
 }
 
-function castConePolygon(cx, cy, faceAngle, range, halfAngle) {
-  const RAY_COUNT = 60;
+// rays: how many rays (more = smoother edge). bleed: px the light reaches into a wall so its face shows.
+function castConePolygon(cx, cy, faceAngle, range, halfAngle, rays = 60, bleed = 0) {
+  const RAY_COUNT = rays;
   const step = T / 8; // 5px steps — fine enough for clean wall edges
   const maxSteps = Math.floor(range / step);
   const pts = [[cx, cy]];
@@ -220,7 +250,7 @@ function castConePolygon(cx, cy, faceAngle, range, halfAngle) {
     for (let j = 1; j <= maxSteps; j++) {
       const d = step * j;
       const tv = tile(Math.floor((cy + rdy * d) / T), Math.floor((cx + rdx * d) / T));
-      if (tv === 1 || tv === 3 || tv === 7) { hitDist = step * (j - 1); break; }
+      if (tv === 1 || tv === 3 || tv === 7) { hitDist = Math.min(range, step * (j - 1) + bleed); break; }
     }
     pts.push([cx + rdx * hitDist, cy + rdy * hitDist]);
   }
@@ -261,6 +291,8 @@ function drawEnemies() {
       ctx.scale(1, 1 - 0.35 * fall);
       ctx.translate(-cx, -cy);
     }
+
+    if (!e.dead) drawSlideTrail(e);
 
     // Drop shadow
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
@@ -330,7 +362,28 @@ function drawEnemies() {
   }
 }
 
+// Speed streaks trailing behind anything sliding on ice
+function drawSlideTrail(e) {
+  if (!e.slide) return;
+  const d = SLIDE_DIRS[e.slide];
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const off of [-8, 0, 8]) {
+    const len = off === 0 ? 18 : 11;
+    const bx = e.x + e.w / 2 - d.x * (e.w / 2 + 3) + (d.y !== 0 ? off : 0);
+    const by = e.y + e.h / 2 - d.y * (e.h / 2 + 3) + (d.x !== 0 ? off : 0);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - d.x * len, by - d.y * len);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPlayer() {
+  drawSlideTrail(player);
   const { x, y, w, h, facing } = player;
   const waterTint = 1 - player.air;
   const faceAngle = {

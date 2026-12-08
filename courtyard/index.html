@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>The Courtyard</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <h1 id="levelTitle">LEVEL 1 — THE COURTYARD</h1>
@@ -12,6 +12,8 @@
   <span>Lives: <b id="livesCount">3</b></span>
   <span>Coins: <b id="coinCount">0</b> / <span id="coinTotal">5</span></span>
   <span id="keyHud">Key: <b id="keyCount">0</b> / <span id="keyTotal">0</span></span>
+  <span id="torchHud">Torch: <b id="torchState">no</b></span>
+  <span id="lampHud">Lamps: <b id="lampCount">0</b></span>
   <span id="statusMsg">Find all 5 coins to unlock the exit</span>
 </div>
 <div id="gameShell">
@@ -21,18 +23,20 @@
     <div id="dpad" hidden>
       <button id="btn-up">▲</button>
       <button id="btn-left">◀</button>
+      <button id="btn-action" type="button">LAMP</button>
       <button id="btn-right">▶</button>
       <button id="btn-down">▼</button>
     </div>
   </div>
 </div>
-<div id="hint">Arrow keys · optional touch controls</div>
+<div id="hint">Arrow keys · optional touch controls · M mutes music</div>
 
 <!-- Level complete overlay -->
 <div id="winOverlay" class="overlay">
   <h2 style="color:#f0b429">LEVEL COMPLETE!</h2>
   <p id="winMsg">You made it through.</p>
   <button id="nextBtn">Next Level →</button>
+  <button id="musicBtn" type="button">♪ Music: on</button>
 </div>
 
 <!-- Game over overlay -->
@@ -43,9 +47,9 @@
 </div>
 
 <div id="back"><a href="/">← ches.uk</a></div>
-<div id="build">build: 13 May 2026 a</div>
+<div id="build">build: 8 Dec 2026 a</div>
 
-<script src="js/constants.js?v=5"></script>
+<script src="js/constants.js?v=8"></script>
 <script src="js/levels/index.js?v=2"></script>
 <script src="js/levels/level-1.js?v=2"></script>
 <script src="js/levels/level-2.js?v=2"></script>
@@ -54,12 +58,21 @@
 <script src="js/levels/level-5.js?v=2"></script>
 <script src="js/levels/level-6.js?v=2"></script>
 <script src="js/levels/level-7.js?v=3"></script>
-<script src="js/state.js?v=2"></script>
-<script src="js/collision.js?v=2"></script>
-<script src="js/enemies.js?v=2"></script>
-<script src="js/input.js?v=2"></script>
-<script src="js/update.js?v=2"></script>
-<script src="js/renderer.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/levels/level-8.js?v=1"></script>
+<script src="js/levels/level-9.js?v=2"></script>
+<script src="js/levels/level-10.js?v=1"></script>
+<script src="js/levels/level-11.js?v=2"></script>
+<script src="js/state.js?v=5"></script>
+<script src="js/collision.js?v=3"></script>
+<script src="js/ice.js?v=2"></script>
+<script src="js/portals.js?v=1"></script>
+<script src="js/camera.js?v=1"></script>
+<script src="js/enemies.js?v=4"></script>
+<script src="js/input.js?v=5"></script>
+<script src="js/update.js?v=5"></script>
+<script src="js/renderer.js?v=5"></script>
+<script src="js/lighting.js?v=2"></script>
+<script src="js/celebration.js?v=1"></script>
+<script src="js/main.js?v=5"></script>
 </body>
 </html>

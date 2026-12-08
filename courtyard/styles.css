@@ -89,6 +89,8 @@
   #btn-left  { grid-column: 1; grid-row: 2; }
   #btn-right { grid-column: 3; grid-row: 2; }
   #btn-down  { grid-column: 2; grid-row: 3; }
+  #btn-action { grid-column: 2; grid-row: 2; }
+  #dpad #btn-action { font-size: 11px; color: #cfa23a; border-color: #4a4126; }
   #dpad button {
     width: 64px; height: 64px;
     background: rgba(255,255,255,0.06);
@@ -140,6 +142,18 @@
     transition: background 0.1s;
   }
   .overlay button:hover { background: rgba(240,180,41,0.28); }
+  /* End-of-game party: overlay moves to the bottom so the dancing and fireworks show */
+  #musicBtn { display: none; }
+  .overlay.celebrate {
+    top: auto;
+    bottom: 16px;
+    transform: translateX(-50%);
+    padding: 16px 28px;
+    gap: 10px;
+    background: rgba(10,10,20,0.8);
+  }
+  .overlay.celebrate h2 { font-size: 22px; }
+  .overlay.celebrate #musicBtn { display: inline-block; font-size: 13px; padding: 6px 18px; }
   #gameOverOverlay { border-color: #e74c3c; }
   #gameOverOverlay button { border-color: #e74c3c; color: #e74c3c; background: rgba(231,76,60,0.1); }
   #gameOverOverlay button:hover { background: rgba(231,76,60,0.25); }
